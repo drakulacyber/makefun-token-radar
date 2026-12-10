@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar — which pre-token launch is worth farming next</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">&#9670;</span><span>TOKEN&nbsp;RADAR</span></a>
+    <p class="topbar-note">Pre-token protocols, ranked by implied value &middot; snapshot <span data-asof>—</span></p>
+  </div>
+</header>
+<main id="top" class="wrap">
+  <section class="hero">
+    <p class="kicker">DefiLlama protocol snapshot &middot; radar-2 model</p>
+    <h1>Which launch is worth farming next?</h1>
+    <p class="lede">Every protocol below records no token — and is not a wrapped, staked or bridged product of one that trades. The radar scores each one from its own figures (TVL, seven-day growth, time running with no token, chains) and shows the farm plan for every row. Implied value is this entry&rsquo;s own claim, not a promise and not a price.</p>
+    <div class="stats" id="stats" aria-label="Board statistics"></div>
+  </section>
+
+  <section class="controls" aria-label="Filter and sort the board">
+    <div class="field grow">
+      <label for="q">Search</label>
+      <input type="search" id="q" placeholder="Name, slug, category or chain" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="category">Category</label>
+      <select id="category"></select>
+    </div>
+    <div class="field">
+      <label for="chain">Chain</label>
+      <select id="chain"></select>
+    </div>
+    <div class="field">
+      <label for="scope">Scope</label>
+      <select id="scope">
+        <option value="all">All rows</option>
+        <option value="watchlist">Watchlist only</option>
+        <option value="early">Early finds only</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="sort">Sort by</label>
+      <select id="sort">
+        <option value="implied">Implied value</option>
+        <option value="tvl">TVL</option>
+        <option value="growth">7-day growth</option>
+        <option value="age">Age</option>
+        <option value="name">Name A–Z</option>
+      </select>
+    </div>
+    <p class="count" id="count" role="status"></p>
+  </section>
+
+  <section id="detail" class="detail" hidden aria-label="Protocol detail"></section>
+
+  <section class="panel" aria-label="Ranked board">
+    <div class="panel-head">
+      <h2>The board</h2>
+      <p>Strongest implied value first. Select any row for its model breakdown and farm plan.</p>
+    </div>
+    <div class="table-wrap">
+      <table id="board-table">
+        <thead>
+          <tr>
+            <th scope="col" data-sort="implied">#</th>
+            <th scope="col" data-sort="name">Protocol</th>
+            <th scope="col">Category</th>
+            <th scope="col">Chains</th>
+            <th scope="col" data-sort="tvl">TVL</th>
+            <th scope="col" data-sort="growth">7d</th>
+            <th scope="col" data-sort="age">Age</th>
+            <th scope="col" data-sort="implied">Implied value</th>
+            <th scope="col"><span class="visually-hidden">Open detail</span></th>
+          </tr>
+        </thead>
+        <tbody id="board-body"></tbody>
+      </table>
+      <p class="empty" id="board-empty" hidden>No protocol matches that filter. <button type="button" id="clear-filters">Clear filters</button></p>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="Protocols whose token already trades">
+    <div class="panel-head">
+      <h2>Already trading — set aside, not ranked</h2>
+      <p>These protocols record a token, so their market cap is a fact, not a model. The radar keeps them out of the ranking and shows the biggest ones here for comparison.</p>
+    </div>
+    <div class="table-wrap">
+      <table id="live-table">
+        <thead>
+          <tr>
+            <th scope="col">Protocol</th>
+            <th scope="col">Category</th>
+            <th scope="col">Chains</th>
+            <th scope="col">TVL</th>
+            <th scope="col">7d</th>
+            <th scope="col">Market cap</th>
+          </tr>
+        </thead>
+        <tbody id="live-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel model" aria-label="How the model works">
+    <h2>How implied value is computed</h2>
+    <p>One function scores every row, from the snapshot&rsquo;s own figures. No protocol name is special-cased and no row is hand-picked. The page recomputes each row in your browser and prints whether it matches the board.</p>
+    <p class="formula" id="formula"></p>
+    <table class="factors">
+      <thead><tr><th scope="col">Factor</th><th scope="col">What it reads</th><th scope="col">Range</th></tr></thead>
+      <tbody>
+        <tr><td>Category multiple</td><td>The protocol&rsquo;s category: trading venues 0.38, money markets and vaults 0.32, chains and payment rails 0.28, everything else 0.25</td><td>0.25 – 0.38</td></tr>
+        <tr><td>Growth factor</td><td>Seven-day TVL change, clamped to −50% … +150%, weighted 0.6</td><td>0.70 – 1.90</td></tr>
+        <tr><td>Maturity factor</td><td>Days since first listed (unknown: 180), up to 3 years</td><td>0.70 – 1.00</td></tr>
+        <tr><td>Reach factor</td><td>Chains counted, up to 4 extra</td><td>1.00 – 1.16</td></tr>
+        <tr><td>Early momentum</td><td>1.08 when under a year old and growing faster than 10% in seven days, else 1.00</td><td>1.00 – 1.08</td></tr>
+      </tbody>
+    </table>
+    <p class="fine">A protocol &ldquo;records no token&rdquo; when the snapshot carries no market cap, no CoinGecko id and no symbol for it. That is the record, not proof: a protocol on the board may still have a token its DefiLlama record does not carry. The watchlist is the floor, never the ceiling — the early radar adds every other pre-token protocol below the $50M floor that passes the same exclusion rule (no exchange, no bridge, no liquid staking or restaking, no versioned pool, no wrapped or staked product).</p>
+  </section>
+</main>
+<footer class="wrap">
+  <p>Source: DefiLlama protocol index, snapshot <span data-asof>—</span>. Implied values are this entry&rsquo;s own model claim. Nothing here is investment advice; farming costs gas, and a token may never be issued.</p>
+</footer>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
